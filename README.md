@@ -44,8 +44,8 @@ Built for a college project demonstrating **version control**, **interoperabilit
 ### Game
 
 - Fresh banana puzzle each round, checked **server-side**
-- **3 lives** — a wrong answer or the 30-second timer running out costs one
-- **30s countdown bar** per puzzle with a warning state in the last 5 seconds
+- **3 lives** — a wrong answer or the 60-second timer running out costs one
+- **60s countdown bar** per puzzle with a warning state in the last 5 seconds
 - **Pause / resume** (button or the `P` key) — freezes the timer, not just the display
 - **Retry** — restart a run at any time; the current score is saved first
 - **Quit** — confirmation dialog, saves the score and returns to the dashboard
@@ -180,7 +180,7 @@ Base URL: `http://localhost:5001`
 | DELETE | `/api/auth/sessions/:id`          | ✅ (owner)  | Sign out one device                                    |
 | GET    | `/api/auth/admin/users`           | ✅ (admin)  | List every user — demonstrates role checks             |
 | GET    | `/api/game/question`              | –           | `{ questionId, question, expiresIn, solution? }`       |
-| POST   | `/api/game/answer`                | –           | `{ questionId, answer }` → `{ correct, solution }`     |
+| POST   | `/api/game/answer`                | –           | `{ questionId, answer }` → `{ correct, solution? }` — solution only when wrong |
 | POST   | `/api/game/score`                 | ✅          | `{ score, runId? }` → `{ runId, bestScore }`           |
 | GET    | `/api/game/leaderboard`           | –           | Top 50 players                                         |
 | GET    | `/api/game/stats`                 | –           | Dashboard counters                                     |
@@ -243,7 +243,7 @@ The backend keeps `solution` in a short-lived in-memory store keyed by `question
 
 The end-to-end suite covers every endpoint — CAPTCHA, remember-me cookies, sessions,
 lockout, profile updates, password changes, authorization and run/scoring behaviour
-(48 assertions). It keeps a small cookie jar, because authentication is cookie-based.
+(50 assertions). It keeps a small cookie jar, because authentication is cookie-based.
 
 ```bash
 # terminal 1 – server under test on a separate port
@@ -271,13 +271,13 @@ API_URL=http://localhost:5002 node scripts/test-api.mjs
 Expected result:
 
 ```
-48 passed, 0 failed
+50 passed, 0 failed
 ```
 
-> `SHOW_ANSWERS=true` (also enabled automatically when `NODE_ENV=test`) adds
-> `solution` to `GET /api/game/question`, which lets the browser console print the
-> answer and lets the suite test the correct-answer path. Set it to `false` to hide
-> the answer outside tests.
+> `SHOW_ANSWERS` defaults to **false**. Setting it to `true` (or running with
+> `NODE_ENV=test`) adds `solution` to `GET /api/game/question` so the suite can
+> submit a correct answer. The client never logs the answer, and
+> `POST /api/game/answer` returns `solution` only when the guess is wrong.
 
 ---
 
@@ -285,10 +285,30 @@ Expected result:
 
 | Criterion                     | Implementation                                                                 |
 | ----------------------------- | ------------------------------------------------------------------------------ |
-| **Version control**           | Git repository with `.gitignore`, structured commits, no secrets committed     |
+| **Version control**           | Git repository with `.gitignore`, feature branches and merge commits; early secret exposure is documented below and must be remediated |
 | **Interoperability**          | REST API between React and Express; consumes the external Banana API; JSON contracts; CORS-enabled |
-| **Event-driven programming**  | React event handlers and state updates; Express middleware pipeline; async request/response events; socket-ready architecture |
+| **Event-driven programming**  | React/DOM event handlers, a custom `brainroyale:unauthorized` event bus, timer events, and the Express middleware/request lifecycle. No WebSocket server is implemented (the unused `socket.io` dependency can be removed). |
 | **Virtual identity**          | User accounts with bcrypt-hashed passwords, server-side sessions in httpOnly cookies, CAPTCHA + lockout, role-based authorization, per-user scores and leaderboard identity |
+
+---
+
+## Security notes and known issues
+
+Two issues were found during the final review and are documented here rather than
+hidden:
+
+1. **`server/.env` was committed in `fa086eb` and deleted in `b521080`.** Deleting
+   the file stops future tracking, but it does **not** remove it from Git history.
+   The committed file contained `DATABASE_URL` and `JWT_SECRET`. Treat both as
+   compromised: rotate the database password and the secret, then purge history
+   with `git filter-repo --path server/.env --invert-paths` (or BFG) before making
+   the repository public. A force-push is required, and collaborators must
+   re-clone. Current `.env` files are ignored by `.gitignore`.
+2. **The puzzle solution was exposed by default.** `SHOW_ANSWERS` previously
+   defaulted to on, and `POST /api/game/answer` returned `solution` even for a
+   correct answer. It now defaults to off, the client no longer logs the answer,
+   and the solution is returned only for an incorrect guess. `NODE_ENV=test`
+   still exposes it so the automated suite can submit a correct answer.
 
 ---
 

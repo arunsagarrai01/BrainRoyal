@@ -65,11 +65,6 @@ const Game = () => {
     try {
       const { data } = await api.get("/game/question");
       setPuzzle(data);
-
-      // 🍌 Debug helper: print the correct answer to the browser console.
-      if (data.solution !== undefined) {
-        console.log("🍌 [BrainRoyale] Correct answer:", data.solution);
-      }
     } catch (err) {
       setError(
         err.response?.data?.message ||

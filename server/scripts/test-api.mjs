@@ -396,6 +396,11 @@ async function main() {
     wrong.status === 200 && wrong.data?.correct === false,
     JSON.stringify(wrong.data)
   );
+  check(
+    "wrong answer reveals the solution",
+    typeof wrong.data?.solution === "number",
+    JSON.stringify(wrong.data)
+  );
 
   const replay = await call("POST", "/game/answer", {
     body: { questionId: question.data?.questionId, answer: wrongAnswer },
@@ -412,6 +417,11 @@ async function main() {
   check(
     "answer accepts correct guess",
     correct.status === 200 && correct.data?.correct === true,
+    JSON.stringify(correct.data)
+  );
+  check(
+    "correct answer does not reveal the solution",
+    correct.data?.solution === undefined,
     JSON.stringify(correct.data)
   );
 
