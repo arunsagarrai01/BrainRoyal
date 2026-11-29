@@ -32,9 +32,10 @@ export const getQuestion = async (req, res) => {
       expiresIn: 300,
     };
 
-    // Debug helper: send the answer to the client so it can be logged in the
-    // browser console. Set SHOW_ANSWERS=false in .env to hide it.
-    if (process.env.SHOW_ANSWERS !== "false" || process.env.NODE_ENV === "test") {
+    // The solution is hidden by default. It is only exposed when explicitly
+    // enabled for debugging, or automatically during automated tests.
+    // Never enable SHOW_ANSWERS in production.
+    if (process.env.SHOW_ANSWERS === "true" || process.env.NODE_ENV === "test") {
       payload.solution = data.solution;
     }
 
@@ -61,7 +62,6 @@ export const checkAnswer = async (req, res) => {
   }
 
   const entry = takeQuestion(questionId);
-  console.log("Entry", entry)
   if (!entry) {
     return res
       .status(410)
@@ -74,12 +74,15 @@ export const checkAnswer = async (req, res) => {
   }
 
   const correct = numericAnswer === entry.solution;
-  console.log(correct)
 
-  return res.status(200).json({
-    correct,
-    solution: entry.solution,
-  });
+  // Only reveal the answer when the guess was wrong. A correct guess needs no
+  // solution in the response, so it cannot be harvested by replaying the API.
+  const result = { correct };
+  if (!correct) {
+    result.solution = entry.solution;
+  }
+
+  return res.status(200).json(result);
 };
 
 /**
