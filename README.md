@@ -235,7 +235,7 @@ The leaderboard therefore reflects progress after **every** correct answer, whil
 ```
 
 The backend keeps `solution` in a short-lived in-memory store keyed by `questionId`
-(5-minute TTL, single use) and only returns it after the player answers.
+(5-minute TTL, single use) and only returns it after an **incorrect** answer.
 
 ---
 
