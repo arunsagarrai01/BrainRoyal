@@ -84,6 +84,13 @@ const Game = () => {
     try {
       const { data } = await api.get("/game/question");
       setPuzzle(data);
+
+      // Development-only debugging aid. The API sends `solution` only when
+      // SHOW_ANSWERS=true (or NODE_ENV=test). Vite sets import.meta.env.DEV to
+      // false in production builds, so this log cannot run in production.
+      if (import.meta.env.DEV && data.solution !== undefined) {
+        console.log("🍌 [BrainRoyale] Correct answer:", data.solution);
+      }
     } catch (err) {
       setError(
         err.response?.data?.message ||

@@ -276,8 +276,12 @@ Expected result:
 
 > `SHOW_ANSWERS` defaults to **false**. Setting it to `true` (or running with
 > `NODE_ENV=test`) adds `solution` to `GET /api/game/question` so the suite can
-> submit a correct answer. The client never logs the answer, and
-> `POST /api/game/answer` returns `solution` only when the guess is wrong.
+> submit a correct answer. `POST /api/game/answer` returns `solution` only when
+> the guess is wrong.
+>
+> For local debugging, set `SHOW_ANSWERS=true` in `server/.env`, restart the API,
+> and open the browser console: `Game.jsx` prints the answer only when Vite is
+> running in development mode. Production builds never log it.
 
 ---
 
