@@ -1,3 +1,14 @@
+/**
+ * Application shell and route table.
+ *
+ * Routing is split into three groups:
+ *   - public pages (landing, login, register),
+ *   - private pages (dashboard, game, leaderboard, profile),
+ *   - a catch-all that sends unknown URLs back to the landing page.
+ *
+ * The client guards are a UX convenience only; the Express API enforces the
+ * same authentication and authorization rules independently.
+ */
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";

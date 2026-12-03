@@ -1,3 +1,16 @@
+/**
+ * BrainRoyale API entry point.
+ *
+ * Boot order:
+ *   1. load configuration,
+ *   2. configure CORS, JSON parsing and request logging,
+ *   3. mount the auth and game routers,
+ *   4. install the 404 and error handlers,
+ *   5. connect/initialize the database, then start listening.
+ *
+ * The process also reacts to SIGINT/SIGTERM so development restarts and
+ * deployments can close the database cleanly.
+ */
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -90,6 +103,7 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ message: "Internal server error" });
 });
 
+/** Connects the database, starts the HTTP server and installs signal handlers. */
 async function start() {
   try {
     await getDb();
@@ -114,6 +128,7 @@ async function start() {
       console.log(`[api] Database driver: ${getDriverName()}`);
     });
 
+    /** Stops accepting requests, closes the DB, then exits. */
     const shutdown = async (signal) => {
       console.log(`\n[api] ${signal} received, shutting down`);
       server.close(async () => {

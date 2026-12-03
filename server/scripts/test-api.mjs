@@ -107,6 +107,7 @@ const user = {
 };
 const newPassword = "secret456";
 
+/** Runs every test group in order against the configured API_URL. */
 async function main() {
   console.log(`\nBrainRoyale API tests -> ${BASE}\n`);
 

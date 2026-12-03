@@ -1,9 +1,17 @@
+/**
+ * Registration page.
+ *
+ * Collects username, email and password, performs a fast client-side confirmation
+ * check, and then lets the API apply the real validation and password policy.
+ * A successful registration signs the player in immediately.
+ */
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
 import PasswordField from "../components/PasswordField";
 
+/** Mirrors the server-side policy; the server remains authoritative. */
 const PASSWORD_HINT =
   "At least 8 characters, including a letter and a number.";
 

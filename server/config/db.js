@@ -23,6 +23,7 @@ let dbPromise = null;
 let activeDriver = null;
 let activeName = "unknown";
 
+/** Opens a real PostgreSQL connection pool and verifies it is reachable. */
 async function connectPostgres() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
@@ -47,6 +48,7 @@ async function connectPostgres() {
   };
 }
 
+/** Opens the embedded, file-persisted PostgreSQL (PGlite) fallback. */
 async function connectPglite() {
   const { PGlite } = await import("@electric-sql/pglite");
   const dataDir =
@@ -62,6 +64,10 @@ async function connectPglite() {
   };
 }
 
+/**
+ * Returns the active driver, connecting once and caching the promise.
+ * PostgreSQL is preferred; PGlite is used when it is unavailable.
+ */
 export async function getDb() {
   if (!dbPromise) {
     dbPromise = (async () => {
@@ -97,10 +103,12 @@ export async function getDb() {
   return dbPromise;
 }
 
+/** Name of the driver currently in use ("postgres" or "pglite"). */
 export function getDriverName() {
   return activeName;
 }
 
+/** Closes the active driver and resets the cached connection promise. */
 export async function closeDb() {
   if (activeDriver) {
     await activeDriver.close();

@@ -20,7 +20,7 @@ const CaptchaField = ({
         {loading ? "Loading…" : question || "Unavailable"}
       </span>
       <button
-        type="button"//button
+        type="button"
         className="btn btn--ghost btn--small"
         onClick={onRefresh}
         disabled={loading}

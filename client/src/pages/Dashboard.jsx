@@ -1,8 +1,16 @@
+/**
+ * Signed-in player's home screen.
+ *
+ * Combines the player's own profile counters (from /auth/me) with global game
+ * statistics (from /game/stats). Both requests are independent, so a failure in
+ * one section does not prevent the rest of the dashboard from rendering.
+ */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
 
+/** Global counters shown next to the player's personal best. */
 const statCards = [
   { key: "totalPlayers", label: "Players", icon: "👥" },
   { key: "totalGames", label: "Games Played", icon: "🎮" },
@@ -92,7 +100,7 @@ const Dashboard = () => {
         <div className="card">
           <h3>3. Beat the board</h3>
           <p className="muted">
-            Three lives, a 30-second timer and streaks. Your best score is saved
+            Three lives, a 60-second timer and streaks. Your best score is saved
             forever.
           </p>
         </div>

@@ -1,4 +1,12 @@
-﻿/* ---------- layout ---------- */
+﻿/*
+ * Application layout and component styles.
+ *
+ * Colours come from the CSS variables in index.css. The sections below follow
+ * the component order (layout, navbar, forms, game HUD, dialogs, ...), so a
+ * visual change usually stays local to one section.
+ */
+
+/* ---------- layout ---------- */
 .app-shell {
   min-height: 100vh;
   display: flex;

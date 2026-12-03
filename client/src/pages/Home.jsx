@@ -105,7 +105,7 @@ const Home = () => {
         <div className="card">
           <h3>2. Find the number</h3>
           <p className="muted">
-            Solve the equation before the 30-second timer reaches zero.
+            Solve the equation before the 60-second timer reaches zero.
           </p>
         </div>
         <div className="card">

@@ -1,3 +1,12 @@
+/**
+ * Authentication and account-management controllers.
+ *
+ * Security model:
+ *   - passwords are hashed with bcrypt and never returned to clients,
+ *   - sessions are opaque server-side tokens (not JWTs) stored as SHA-256 hashes,
+ *   - every login is gated by a single-use CAPTCHA and a database-backed lockout,
+ *   - authorization is enforced by middleware plus SQL ownership checks.
+ */
 import bcrypt from "bcryptjs";
 import db from "../config/db.js";
 import {
@@ -70,6 +79,7 @@ export const getCaptcha = (_req, res) => {
 /* Registration                                                               */
 /* -------------------------------------------------------------------------- */
 
+/** POST /api/auth/register - creates a user and signs them in immediately. */
 export const register = async (req, res) => {
   try {
     const username = normaliseUsername(req.body.username);
@@ -145,6 +155,10 @@ export const register = async (req, res) => {
 /* Login                                                                      */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * POST /api/auth/login - CAPTCHA, lockout, password check, then a new session.
+ * Unknown emails and wrong passwords deliberately share one response shape.
+ */
 export const login = async (req, res) => {
   try {
     const email = normaliseEmail(req.body.email);

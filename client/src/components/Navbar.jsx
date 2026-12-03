@@ -1,3 +1,10 @@
+/**
+ * Top navigation bar.
+ *
+ * Shows different links for visitors and signed-in players, exposes the theme
+ * toggle to everyone, and delegates logout to AuthContext so the server-side
+ * session and the local auth state are cleared together.
+ */
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";

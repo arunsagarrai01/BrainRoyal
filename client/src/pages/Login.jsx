@@ -1,3 +1,13 @@
+/**
+ * Login page.
+ *
+ * A sign-in has three server-side gates: a single-use arithmetic CAPTCHA, the
+ * per-account/per-IP lockout check, and the password comparison. This component
+ * only collects the input and reflects the server's decisions (401 or 429).
+ *
+ * "Remember me" controls both the session cookie lifetime on the server and
+ * whether this device pre-fills the email address next time.
+ */
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api";
@@ -8,6 +18,7 @@ import CaptchaField from "../components/CaptchaField";
 /** Last email used with "Remember me", prefilled on the next visit. */
 const REMEMBERED_EMAIL_KEY = "brainroyale:remembered-email";
 
+/** Formats the lockout countdown as m:ss. */
 const formatCountdown = (totalSeconds) => {
   const safe = Math.max(0, Math.round(totalSeconds));
   const minutes = Math.floor(safe / 60);

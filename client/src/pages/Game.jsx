@@ -1,3 +1,14 @@
+/**
+ * The playable quiz screen.
+ *
+ * A run has three phases: loading/fetching a puzzle, playing (with a deadline),
+ * and over. The component owns the client-side game state while the API remains
+ * authoritative for answers and score storage.
+ *
+ * Timer design: instead of decrementing a counter, every start/resume computes an
+ * absolute deadline. Pausing therefore freezes the remaining time exactly, and a
+ * slow render cannot make the clock drift.
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api";
@@ -7,6 +18,10 @@ import { getSoundEnabled, playTone, setSoundEnabled } from "../utils/sound";
 const PUZZLE_SECONDS = 60;
 const MAX_LIVES = 3;
 
+/**
+ * Generates the identifier for one play-through. It is created synchronously so a
+ * late score save from a previous run cannot be mixed into the next one.
+ */
 const newRunId = () =>
   typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
@@ -15,6 +30,8 @@ const newRunId = () =>
 const Game = () => {
   const navigate = useNavigate();
 
+  // Client-side mirror of the current run. These values control the UI only;
+  // answers and saved scores are still validated by the API.
   const [puzzle, setPuzzle] = useState(null);
   const [answer, setAnswer] = useState("");
   const [score, setScore] = useState(0);
@@ -34,9 +51,11 @@ const Game = () => {
   const [timeLeft, setTimeLeft] = useState(PUZZLE_SECONDS);
   const [soundOn, setSoundOn] = useState(getSoundEnabled);
 
+  // Refs hold values that must survive renders without causing one:
+  // the pending "next puzzle" timeout, the current run id, the exact remaining
+  // time, a guard against resolving the same answer twice, and the latest
+  // timeout callback used by the interval.
   const nextTimer = useRef(null);
-  // One id per play-through, generated synchronously so an in-flight save from
-  // the previous run can never leak into the next one.
   const activeRunId = useRef(newRunId());
   const timeLeftRef = useRef(PUZZLE_SECONDS);
   const resolvingRef = useRef(false);
@@ -179,6 +198,7 @@ const Game = () => {
 
   /* ------------------------------------------------------------------ actions */
 
+  /** Validates the input, asks the API, then either scores or loses a life. */
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!puzzle || busy || phase !== "playing" || frozen) return;
@@ -243,6 +263,7 @@ const Game = () => {
     }
   };
 
+  /** Starts a completely fresh run, with a new run id and full lives. */
   const resetRound = () => {
     clearTimeout(nextTimer.current);
     activeRunId.current = newRunId(); // fresh run -> separate leaderboard entry
@@ -263,21 +284,25 @@ const Game = () => {
     fetchQuestion();
   };
 
+  /** Only ask for confirmation when there is a score worth keeping. */
   const requestRestart = () => {
     if (score > 0) setRestartOpen(true);
     else resetRound();
   };
 
+  /** Persist the current run before throwing it away. */
   const confirmRestart = async () => {
     await saveScore(score);
     resetRound();
   };
 
+  /** Persist the run before leaving the game page. */
   const confirmQuit = async () => {
     await saveScore(score);
     navigate("/dashboard", { replace: true });
   };
 
+  /** Sound is a device preference, stored in localStorage by utils/sound.js. */
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);

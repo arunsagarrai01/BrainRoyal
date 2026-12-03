@@ -15,6 +15,7 @@ const TTL_MS = 5 * 60 * 1000;
 const MAX_ENTRIES = 5000;
 const challenges = new Map();
 
+/** Removes expired challenges and caps memory use with a simple size guard. */
 function cleanup() {
   const now = Date.now();
   for (const [id, entry] of challenges) {

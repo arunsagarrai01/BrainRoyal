@@ -1,12 +1,25 @@
+/**
+ * Account management page.
+ *
+ * Three independent actions live here:
+ *   1. edit username/email,
+ *   2. change the password (which revokes every other session),
+ *   3. inspect and revoke individual active sessions.
+ *
+ * The server owns all authorization decisions; this page just calls the
+ * authenticated endpoints and displays their result.
+ */
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
 import PasswordField from "../components/PasswordField";
 
+/** Mirrors the server-side password policy for immediate feedback. */
 const PASSWORD_HINT =
   "At least 8 characters, including a letter and a number.";
 
+/** Formats a database timestamp as a short, locale-aware date. */
 const formatDate = (value) => {
   if (!value) return "—";
   const date = new Date(value);
@@ -18,6 +31,7 @@ const formatDate = (value) => {
   });
 };
 
+/** Human-friendly "x minutes/hours/days ago" label for session activity. */
 const relativeTime = (value) => {
   if (!value) return "a while ago";
   const diffMs = Date.now() - new Date(value).getTime();

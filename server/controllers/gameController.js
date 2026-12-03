@@ -1,3 +1,11 @@
+/**
+ * Game controllers.
+ *
+ * The server, not the browser, owns the puzzle solution:
+ *   - GET /question fetches a puzzle and stores its solution under a short-lived id,
+ *   - POST /answer consumes that id and only reveals the solution on a wrong guess,
+ *   - POST /score persists the player's best score for the current run.
+ */
 import axios from "axios";
 import crypto from "node:crypto";
 import db from "../config/db.js";

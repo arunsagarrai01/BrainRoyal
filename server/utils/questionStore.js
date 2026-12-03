@@ -8,6 +8,7 @@ import crypto from "node:crypto";
 const store = new Map();
 const TTL_MS = 5 * 60 * 1000;
 
+/** Drops expired entries; called lazily on every save/take to avoid a timer. */
 function cleanup() {
   const now = Date.now();
   for (const [id, entry] of store) {
@@ -15,6 +16,7 @@ function cleanup() {
   }
 }
 
+/** Stores a solution under a new id with a five-minute lifetime. */
 export function saveQuestion(solution) {
   cleanup();
   const questionId = crypto.randomUUID();
@@ -22,6 +24,7 @@ export function saveQuestion(solution) {
   return questionId;
 }
 
+/** Reads and immediately deletes an entry, making every question single-use. */
 export function takeQuestion(questionId) {
   cleanup();
   const entry = store.get(questionId);

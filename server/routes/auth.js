@@ -1,3 +1,10 @@
+/**
+ * Authentication, profile and session routes.
+ *
+ * Public routes: CAPTCHA, registration and login.
+ * Protected routes: everything else, with requireAuth and (for the admin list)
+ * requireRole("admin") applied before the controller runs.
+ */
 import express from "express";
 import {
   changePassword,
